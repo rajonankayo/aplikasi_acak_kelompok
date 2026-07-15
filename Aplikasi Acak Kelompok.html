@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aplikasi Acak Kelompok</title>
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+  :root{
+    --bg-deep:   #0E1526;
+    --bg-panel:  rgba(24,34,56,.62);
+    --bg-field:  #101A2E;
+    --line:      rgba(255,255,255,.09);
+    --line-soft: rgba(255,255,255,.06);
+    --text:      #EDEFF7;
+    --text-muted:#8C93AC;
+    --violet:    #8B7CF6;
+    --violet-dk: #6C5CE0;
+    --cyan:      #3BDBCF;
+    --amber:     #FFB454;
+    --coral:     #FF6F91;
+    --mint:      #4ADE80;
+    --sky:       #60A5FA;
+  }
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+
+  body{
+    margin:0;
+    min-height:100vh;
+    background: var(--bg-deep);
+    color: var(--text);
+    font-family:'Inter', sans-serif;
+    position:relative;
+    overflow-x:hidden;
+    padding-bottom:70px;
+  }
+
+  .orb{ position:fixed; border-radius:50%; filter:blur(90px); opacity:.35; z-index:0; pointer-events:none; }
+  .orb-1{ width:480px; height:480px; background:var(--violet); top:-180px; left:-140px; }
+  .orb-2{ width:420px; height:420px; background:var(--cyan); bottom:-160px; right:-120px; opacity:.22; }
+
+  @media (prefers-reduced-motion: reduce){ *{ animation:none !important; transition:none !important; } }
+
+  .fade-up{ animation: fadeUp .6s cubic-bezier(.16,1,.3,1) both; }
+  @keyframes fadeUp{ from{opacity:0; transform:translateY(16px);} to{opacity:1; transform:translateY(0);} }
+  .delay-1{ animation-delay:.08s; } .delay-2{ animation-delay:.16s; }
+
+  h1,h2,h3,.font-display{ font-family:'Sora', sans-serif; }
+  .mono{ font-family:'JetBrains Mono', monospace; }
+
+  .wrap{ max-width: 900px; margin:0 auto; padding: 0 18px; position:relative; z-index:1; }
+
+  .topbar{ padding: 56px 0 30px; text-align:center; }
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    border:1px solid var(--line); background:rgba(255,255,255,.03);
+    padding:6px 14px; border-radius:999px; font-size:12px; letter-spacing:.08em;
+    text-transform:uppercase; color:var(--cyan); font-weight:600; font-family:'JetBrains Mono',monospace;
+  }
+  .hero-title{
+    font-size: clamp(2.1rem, 5vw, 3.1rem);
+    font-weight:800; line-height:1.08; margin:18px 0 10px;
+    background: linear-gradient(100deg, #fff 10%, var(--violet) 55%, var(--cyan) 95%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    letter-spacing:-.01em;
+  }
+  .hero-sub{ color:var(--text-muted); font-size:15.5px; max-width:480px; margin:0 auto; }
+
+  .panel{
+    background: var(--bg-panel);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border:1px solid var(--line);
+    border-radius: 22px;
+    box-shadow: 0 20px 50px -25px rgba(0,0,0,.6);
+  }
+
+  .field-label{ font-weight:600; color:var(--text); margin-bottom:8px; display:flex; align-items:center; gap:7px; font-size:14.5px; }
+  .field-label i{ color:var(--cyan); width:16px; text-align:center; }
+
+  textarea, select, input[type=number]{
+    width:100%;
+    border:1.5px solid var(--line);
+    border-radius:12px;
+    padding:11px 13px;
+    font-family:inherit;
+    font-size:14.5px;
+    color:var(--text);
+    background: var(--bg-field);
+    outline:none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  textarea::placeholder{ color:#5C6480; }
+  textarea:focus, select:focus, input[type=number]:focus{
+    border-color: var(--violet);
+    box-shadow: 0 0 0 3px rgba(139,124,246,.22);
+  }
+  textarea{ resize:vertical; line-height:1.65; }
+  select{ cursor:pointer; }
+  input[type=number]:disabled, select:disabled{ opacity:.4; cursor:not-allowed; }
+
+  .mode-card{
+    flex:1; border:1.5px solid var(--line); border-radius:14px; padding:14px 16px;
+    cursor:pointer; background: var(--bg-field); transition: all .18s;
+    display:flex; align-items:flex-start; gap:11px; position:relative; overflow:hidden;
+  }
+  .mode-card:hover{ border-color: rgba(139,124,246,.5); }
+  .mode-card.active{ border-color: var(--violet); background: rgba(139,124,246,.1); box-shadow: 0 0 0 3px rgba(139,124,246,.15); }
+  .mode-card input{ margin-top:3px; accent-color: var(--violet); }
+  .mode-card strong{ color:var(--text); font-size:14.5px; }
+  .mode-card span{ color:var(--text-muted); font-size:12px; }
+
+  .hint{ font-size:11.5px; color:var(--text-muted); margin-top:6px; }
+  .name-count{ font-size:12.5px; color:var(--cyan); margin-top:6px; font-family:'JetBrains Mono',monospace; }
+
+  .btn-primary{
+    width:100%;
+    background: linear-gradient(100deg, var(--violet) 0%, var(--violet-dk) 55%, var(--cyan) 130%);
+    color:#0E1526; font-weight:700; font-family:'Sora',sans-serif; letter-spacing:.01em;
+    padding:15px 16px; border-radius:14px; border:none; font-size:16.5px;
+    cursor:pointer; transition: transform .15s ease, box-shadow .15s ease;
+    box-shadow: 0 10px 28px -10px rgba(139,124,246,.6);
+    display:flex; align-items:center; justify-content:center; gap:9px;
+  }
+  .btn-primary:hover{ transform: translateY(-2px); box-shadow: 0 16px 34px -10px rgba(139,124,246,.75); }
+  .btn-primary:active{ transform: translateY(0px); }
+  .btn-primary i{ transition: transform .4s cubic-bezier(.16,1,.3,1); }
+  .btn-primary:hover i{ transform: rotate(180deg); }
+
+  .btn-ghost{
+    background:transparent; border:1.5px solid var(--line); color:var(--text-muted);
+    font-weight:600; padding:8px 14px; border-radius:10px; font-size:12.5px; cursor:pointer;
+    transition: all .15s; display:inline-flex; align-items:center; gap:6px;
+  }
+  .btn-ghost:hover{ border-color: var(--coral); color: var(--coral); }
+
+  .btn-copy{
+    background: rgba(255,255,255,.06); border:1px solid var(--line); color:var(--text);
+    font-weight:600; padding:8px 15px; border-radius:10px; font-size:13px; cursor:pointer;
+    transition: all .15s; display:inline-flex; align-items:center; gap:6px;
+  }
+  .btn-copy:hover{ background: rgba(139,124,246,.18); border-color: var(--violet); }
+
+  .results-meta{ font-size:12.5px; color:var(--text-muted); font-family:'JetBrains Mono',monospace; }
+
+  .ticket{
+    display:flex; border-radius:16px; overflow:hidden;
+    background: rgba(255,255,255,.035);
+    border:1px solid var(--line);
+    transition: transform .18s, box-shadow .18s, border-color .18s;
+  }
+  .ticket:hover{ transform: translateY(-3px); box-shadow: 0 14px 28px -14px rgba(0,0,0,.55); border-color: var(--line-soft); }
+
+  .ticket-stub{
+    width:66px; flex-shrink:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    color:#0E1526; font-weight:700; position:relative; border-right:2px dashed rgba(14,21,38,.28);
+    padding:10px 0;
+  }
+  .ticket-stub .letter{ font-family:'Sora',sans-serif; font-size:26px; line-height:1; }
+  .ticket-stub .count{ font-family:'JetBrains Mono',monospace; font-size:10.5px; margin-top:4px; opacity:.75; }
+
+  .ticket-body{ flex:1; padding:12px 14px 14px; min-width:0; }
+  .ticket-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+  .ticket-head .label{ font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--text-muted); letter-spacing:.05em; }
+  .ticket-copy{ background:none; border:none; color:var(--text-muted); cursor:pointer; font-size:12.5px; padding:2px 4px; transition:color .15s; }
+  .ticket-copy:hover{ color:var(--cyan); }
+
+  .ticket-body ol{ margin:0; padding-left:19px; font-size:13.5px; color:var(--text); line-height:1.85; }
+  .ticket-body ol li::marker{ color:var(--text-muted); font-family:'JetBrains Mono',monospace; font-size:12px; }
+
+  .toast{
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%);
+    background: var(--text); color: var(--bg-deep); padding:11px 22px; border-radius:999px;
+    font-size:13.5px; font-weight:700; box-shadow:0 14px 30px -10px rgba(0,0,0,.5);
+    z-index:50; opacity:0; pointer-events:none; transition: opacity .25s, transform .25s;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(-8px); }
+
+  .empty-hint{
+    border:1.5px dashed var(--line); border-radius:18px; padding:30px 20px;
+    text-align:center; color:var(--text-muted); font-size:14px;
+  }
+  .empty-hint i{ color:var(--amber); }
+
+  ::selection{ background: var(--violet); color:#fff; }
+
+  ::-webkit-scrollbar{ width:10px; }
+  ::-webkit-scrollbar-track{ background:var(--bg-deep); }
+  ::-webkit-scrollbar-thumb{ background:#2A3552; border-radius:10px; }
+
+  /* ===== Utility classes (spacing / layout) ===== */
+  .flex{ display:flex; }
+  .grid{ display:grid; }
+  .flex-col{ flex-direction:column; }
+  .flex-1{ flex:1 1 0%; min-width:0; }
+  .items-center{ align-items:center; }
+  .items-start{ align-items:flex-start; }
+  .justify-between{ justify-content:space-between; }
+  .justify-center{ justify-content:center; }
+  .grid-cols-1{ grid-template-columns:repeat(1,minmax(0,1fr)); }
+  .block{ display:block; }
+  .cursor-pointer{ cursor:pointer; }
+  .font-bold{ font-weight:700; }
+  .font-semibold{ font-weight:600; }
+  .text-sm{ font-size:13.5px; }
+  .text-xl{ font-size:19px; }
+
+  .gap-2{ gap:8px; }  .gap-3{ gap:12px; }  .gap-4{ gap:16px; }
+  .mb-1{ margin-bottom:4px; }  .mb-2{ margin-bottom:8px; }
+  .mb-4{ margin-bottom:16px; } .mb-5{ margin-bottom:20px; } .mb-6{ margin-bottom:24px; }
+  .mt-2{ margin-top:8px; }  .mt-4{ margin-top:16px; }
+  .mt-6{ margin-top:24px; } .mt-7{ margin-top:28px; }
+  .pb-4{ padding-bottom:16px; }
+  .p-5{ padding:20px; }
+  .w-full{ width:100%; }
+
+  .panel.p-5{ padding:22px; }
+
+  @media (min-width: 640px){
+    .sm\:flex-row{ flex-direction:row; }
+    .sm\:grid-cols-2{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .sm\:p-8{ padding:32px; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <div class="wrap">
+
+    <div class="topbar fade-up">
+      <span class="eyebrow"><i class="fa-solid fa-dice"></i> Alat Kelas Digital</span>
+      <h1 class="hero-title">Aplikasi Acak Kelompok</h1>
+      <span style="font-weight: bold; color:#d4ff00"><i class="fa-solid fa-dice"></i> Dibuat oleh: Asriadi, S.Pd.I., Gr.</span>
+      <p class="hero-sub" style="margin-top: 20px;">Susun daftar nama, atur mode pembagian, lalu kocok jadi kelompok belajar dalam sekejap.</p>
+    </div>
+
+    <!-- ================= FORM ================= -->
+    <div class="panel p-5 sm:p-8 fade-up delay-1">
+      <form id="generator-form" onsubmit="generateGroups(event)">
+
+        <div class="mb-5">
+          <div class="field-label"><i class="fa-solid fa-users"></i> Daftar Nama &amp; Gender (satu nama per baris)</div>
+          <textarea name="name_list" id="id_name_list" rows="8"
+            placeholder="Contoh:&#10;Budi Santoso (L)&#10;Siti Aminah (P)&#10;Andi Wijaya (L)&#10;&#10;Tanda (L) / (P) bersifat opsional, dipakai hanya jika ingin memfilter jenis kelamin."></textarea>
+          <div class="name-count" id="name-count">0 nama dimasukkan</div>
+        </div>
+
+        <div class="mb-5">
+          <label for="id_gender_filter" class="field-label"><i class="fa-solid fa-venus-mars"></i> Filter Jenis Kelamin yang Diacak</label>
+          <select id="id_gender_filter">
+            <option value="Semua">Semua (Laki-Laki &amp; Perempuan)</option>
+            <option value="L">Hanya Laki-Laki (L)</option>
+            <option value="P">Hanya Perempuan (P)</option>
+          </select>
+          <div class="hint">Sistem membaca tanda <strong>(L)</strong> atau <strong>(P)</strong> di akhir baris. Baris tanpa tanda tetap ikut diacak jika filter "Semua" dipilih.</div>
+        </div>
+
+        <div class="mb-5">
+          <div class="field-label"><i class="fa-solid fa-layer-group"></i> Mode Pengelompokan</div>
+          <div class="flex flex-col sm:flex-row gap-3 mt-2">
+            <div class="mode-card active" id="card_mode_size" onclick="setMode('size')">
+              <input type="radio" name="group_mode" id="mode_size" value="size" checked>
+              <label for="mode_size" class="cursor-pointer">
+                <strong class="block">Berdasarkan Ukuran</strong>
+                <span>Tentukan jumlah anggota per grup</span>
+              </label>
+            </div>
+            <div class="mode-card" id="card_mode_count" onclick="setMode('count')">
+              <input type="radio" name="group_mode" id="mode_count" value="count">
+              <label for="mode_count" class="cursor-pointer">
+                <strong class="block">Berdasarkan Jumlah</strong>
+                <span>Tentukan total grup yang dibuat</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex gap-4">
+          <div class="flex-1">
+            <label for="id_group_size" class="block font-semibold mb-1 text-sm"><i class="fa-solid fa-user-group" style="color:var(--cyan); margin-right:5px;"></i>Anggota per Grup</label>
+            <input type="number" id="id_group_size" value="3" min="1" max="100">
+            <div class="hint">Berapa orang di setiap grup?</div>
+          </div>
+          <div class="flex-1">
+            <label for="id_group_count" class="block font-semibold mb-1 text-sm"><i class="fa-solid fa-hashtag" style="color:var(--cyan); margin-right:5px;"></i>Jumlah Total Grup</label>
+            <input type="number" id="id_group_count" value="2" min="1" max="50" disabled>
+            <div class="hint">Berapa banyak grup yang dibuat?</div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary mt-7">
+          <i class="fa-solid fa-shuffle"></i> Hasilkan Grup Acak
+        </button>
+
+        <div class="flex justify-center mt-4">
+          <button type="button" class="btn-ghost" onclick="clearAll()">
+            <i class="fa-regular fa-trash-can"></i> Bersihkan Semua Data Tersimpan
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- ================= RESULTS ================= -->
+    <div class="panel p-5 sm:p-8 mt-6 mb-6 fade-up delay-2" id="results-section" style="display:none;">
+      <div class="flex justify-between items-center mb-5 pb-4" style="border-bottom:1px solid var(--line);">
+        <h3 class="font-display text-xl font-bold flex items-center gap-2">
+          <i class="fa-solid fa-ticket" style="color:var(--cyan);"></i> Hasil Pengelompokan
+        </h3>
+        <button class="btn-copy" onclick="copyAllGroups()"><i class="fa-regular fa-copy"></i> Salin Semua</button>
+      </div>
+      <div class="results-meta mb-4" id="results-meta"><i class="fa-solid fa-circle-check" style="color:var(--mint); margin-right:5px;"></i><span id="results-meta-text"></span></div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="groups-display"></div>
+    </div>
+
+    <div class="empty-hint fade-up delay-2" id="empty-hint">
+      <i class="fa-regular fa-lightbulb text-xl mb-2"></i>
+      <div>Hasil kelompok akan muncul di sini setelah kamu menekan tombol <strong>Hasilkan Grup Acak</strong>.</div>
+    </div>
+
+  </div>
+
+  <div id="copy-toast" class="toast"></div>
+
+<script>
+  const nameTextarea      = document.getElementById('id_name_list');
+  const groupSizeInput    = document.getElementById('id_group_size');
+  const groupCountInput   = document.getElementById('id_group_count');
+  const modeSizeRadio     = document.getElementById('mode_size');
+  const modeCountRadio    = document.getElementById('mode_count');
+  const nameCountDisplay  = document.getElementById('name-count');
+  const genderFilterSelect= document.getElementById('id_gender_filter');
+  const emptyHint         = document.getElementById('empty-hint');
+  const stubColors        = ['var(--violet)','var(--cyan)','var(--amber)','var(--coral)','var(--mint)','var(--sky)'];
+
+  const STORAGE_KEY = 'rgg_state_v2';
+  let currentGroups = [];
+
+  function loadState(){
+    let saved = {};
+    try{ saved = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; }catch(e){ saved = {}; }
+
+    nameTextarea.value = saved.names ?? '';
+    (saved.mode === 'count') ? (modeCountRadio.checked = true) : (modeSizeRadio.checked = true);
+    groupSizeInput.value  = saved.size  || "3";
+    groupCountInput.value = saved.count || "2";
+    genderFilterSelect.value = saved.gender || "Semua";
+    currentGroups = Array.isArray(saved.groups) ? saved.groups : [];
+
+    updateNameCount();
+    updateInputStates();
+    if(currentGroups.length){ displayResults(false); }
+  }
+
+  function saveState(){
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      names: nameTextarea.value,
+      mode: modeSizeRadio.checked ? 'size' : 'count',
+      size: groupSizeInput.value,
+      count: groupCountInput.value,
+      gender: genderFilterSelect.value,
+      groups: currentGroups
+    }));
+  }
+
+  function updateNameCount(){
+    const names = nameTextarea.value.split('\n').map(n => n.trim()).filter(n => n !== '');
+    nameCountDisplay.textContent = names.length + ' nama dimasukkan';
+  }
+
+  function setMode(mode){
+    if(mode === 'size'){ modeSizeRadio.checked = true; } else { modeCountRadio.checked = true; }
+    updateInputStates();
+    saveState();
+  }
+
+  function updateInputStates(){
+    const sizeMode = modeSizeRadio.checked;
+    groupSizeInput.disabled  = !sizeMode;
+    groupCountInput.disabled = sizeMode;
+    document.getElementById('card_mode_size').classList.toggle('active', sizeMode);
+    document.getElementById('card_mode_count').classList.toggle('active', !sizeMode);
+  }
+
+  function parseLine(line){
+    const genderMatch = line.match(/\(\s*(L|P)\s*\)\s*$/i) || line.match(/[-–]\s*(L|P)\s*$/i);
+    const gender = genderMatch ? genderMatch[1].toUpperCase() : null;
+    const cleanName = genderMatch ? line.slice(0, genderMatch.index).replace(/[-–]\s*$/,'').trim() : line.trim();
+    return { name: cleanName, gender };
+  }
+
+  nameTextarea.addEventListener('input', () => { updateNameCount(); saveState(); });
+  groupSizeInput.addEventListener('input', saveState);
+  groupCountInput.addEventListener('input', saveState);
+  genderFilterSelect.addEventListener('change', saveState);
+
+  function generateGroups(event){
+    event.preventDefault();
+
+    let rawLines = nameTextarea.value.split('\n').map(n => n.trim()).filter(n => n !== '');
+    if(rawLines.length === 0){
+      alert("Silakan masukkan nama terlebih dahulu!");
+      return;
+    }
+
+    let parsed = rawLines.map(parseLine);
+
+    const selectedGender = genderFilterSelect.value;
+    if(selectedGender !== "Semua"){
+      parsed = parsed.filter(p => p.gender === selectedGender);
+    }
+
+    if(parsed.length === 0){
+      alert("Tidak ada nama yang cocok dengan filter jenis kelamin yang dipilih! Pastikan baris diakhiri tanda (L) atau (P).");
+      return;
+    }
+
+    let names = parsed.map(p => p.name);
+
+    for(let i = names.length - 1; i > 0; i--){
+      const j = Math.floor(Math.random() * (i + 1));
+      [names[i], names[j]] = [names[j], names[i]];
+    }
+
+    currentGroups = [];
+
+    if(modeSizeRadio.checked){
+      let size = parseInt(groupSizeInput.value) || 1;
+      if(size < 1) size = 1;
+      for(let i = 0; i < names.length; i += size){
+        currentGroups.push(names.slice(i, i + size));
+      }
+    } else {
+      let count = parseInt(groupCountInput.value) || 1;
+      if(count < 1) count = 1;
+      count = Math.min(count, names.length);
+      for(let i = 0; i < count; i++){ currentGroups.push([]); }
+      names.forEach((name, index) => {
+        currentGroups[index % count].push(name);
+      });
+    }
+
+    saveState();
+    displayResults(true);
+  }
+
+  function displayResults(scrollTo){
+    const displayArea = document.getElementById('groups-display');
+    displayArea.innerHTML = '';
+
+    let totalOrang = 0;
+
+    currentGroups.forEach((members, index) => {
+      const groupLetter = String.fromCharCode(65 + index);
+      const groupName = `Grup ${groupLetter}`;
+      totalOrang += members.length;
+
+      const card = document.createElement('div');
+      card.className = 'ticket';
+
+      const escapedMembers = JSON.stringify(members).replace(/"/g, '&quot;');
+
+      card.innerHTML = `
+        <div class="ticket-stub" style="background:${stubColors[index % stubColors.length]}">
+          <span class="letter">${groupLetter}</span>
+          <span class="count">${members.length} org</span>
+        </div>
+        <div class="ticket-body">
+          <div class="ticket-head">
+            <span class="label">${groupName.toUpperCase()}</span>
+            <button type="button" class="ticket-copy" onclick="copySingleGroup(${escapedMembers}, '${groupName}')">
+              <i class="fa-regular fa-copy"></i> Salin
+            </button>
+          </div>
+          <ol>
+            ${members.map(m => `<li>${m}</li>`).join('')}
+          </ol>
+        </div>
+      `;
+      displayArea.appendChild(card);
+    });
+
+    document.getElementById('results-meta-text').textContent =
+      `${currentGroups.length} grup terbentuk dari ${totalOrang} orang`;
+
+    const resultsSection = document.getElementById('results-section');
+    resultsSection.style.display = 'block';
+    emptyHint.style.display = 'none';
+
+    if(scrollTo){
+      resultsSection.scrollIntoView({ behavior: 'smooth' });
+    }
+  }
+
+  function showToast(message){
+    const toast = document.getElementById('copy-toast');
+    toast.textContent = message;
+    toast.classList.add('show');
+    setTimeout(() => { toast.classList.remove('show'); }, 2000);
+  }
+
+  function copySingleGroup(members, groupName){
+    const text = `${groupName}:\n` + members.join('\n');
+    navigator.clipboard.writeText(text).then(() => showToast(`${groupName} berhasil disalin!`));
+  }
+
+  function copyAllGroups(){
+    if(currentGroups.length === 0) return;
+    let text = '';
+    currentGroups.forEach((members, index) => {
+      const groupLetter = String.fromCharCode(65 + index);
+      text += `Grup ${groupLetter}:\n` + members.map(m => `  - ${m}`).join('\n') + '\n\n';
+    });
+    navigator.clipboard.writeText(text.trim()).then(() => showToast('Semua grup berhasil disalin!'));
+  }
+
+  function clearAll(){
+    if(!confirm('Hapus semua nama dan hasil kelompok yang tersimpan di perangkat ini?')) return;
+    localStorage.removeItem(STORAGE_KEY);
+    nameTextarea.value = '';
+    groupSizeInput.value = '3';
+    groupCountInput.value = '2';
+    modeSizeRadio.checked = true;
+    genderFilterSelect.value = 'Semua';
+    currentGroups = [];
+    updateNameCount();
+    updateInputStates();
+    document.getElementById('results-section').style.display = 'none';
+    emptyHint.style.display = 'block';
+    showToast('Semua data tersimpan telah dihapus.');
+  }
+
+  document.addEventListener('DOMContentLoaded', loadState);
+</script>
+</body>
+</html>
